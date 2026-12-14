@@ -18,7 +18,7 @@ $python = if (Test-Path "$base\.venv\Scripts\python.exe") { "$base\.venv\Scripts
 Write-Host '=== Voxkey: build ===' -ForegroundColor Cyan
 
 Write-Host '-> installing build dependencies'
-& $python -m pip install -e ".[dev]" --quiet --disable-pip-version-check
+& $python -m pip install -e ".[dev,local]" --quiet --disable-pip-version-check
 if ($LASTEXITCODE -ne 0) { throw "pip install exited with code $LASTEXITCODE" }
 
 Write-Host '-> running tests'
@@ -40,6 +40,8 @@ Write-Host '-> pyinstaller (a minute or two)'
     --icon "$base\icon.ico" `
     --collect-all sounddevice `
     --collect-all pystray `
+    --collect-all onnx_asr `
+    --collect-all onnxruntime `
     --paths "$base\src" `
     "$base\packaging\voxkey_app.py"
 if ($LASTEXITCODE -ne 0) { throw "pyinstaller exited with code $LASTEXITCODE" }

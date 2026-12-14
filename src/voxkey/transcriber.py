@@ -1,4 +1,5 @@
-"""Speech-to-text over the OpenAI audio API, plus an optional clean-up pass."""
+"""Speech-to-text over the OpenAI audio API or the offline GigaAM engine,
+plus an optional clean-up pass."""
 
 from __future__ import annotations
 
@@ -27,6 +28,8 @@ class TranscriptionError(Exception):
 def transcribe(wav_bytes: bytes, settings: Settings) -> str:
     """Send WAV audio to the configured provider and return the text."""
     info = providers.get(settings.provider)
+    if info.local:
+        return _transcribe_local(wav_bytes, settings)
     data = {'model': settings.resolved_model, 'response_format': 'json'}
     if settings.language.strip():
         data['language'] = settings.language.strip()
@@ -56,6 +59,18 @@ def transcribe(wav_bytes: bytes, settings: Settings) -> str:
             strings.ERROR_GENERIC.format(status=response.status_code, message='bad response')
         ) from error
 
+    if not text:
+        raise TranscriptionError(strings.ERROR_NO_SPEECH)
+    return text
+
+
+def _transcribe_local(wav_bytes: bytes, settings: Settings) -> str:
+    from . import local_engine  # numpy and onnx only when the offline engine is used
+
+    try:
+        text = local_engine.transcribe(wav_bytes, settings).strip()
+    except local_engine.LocalEngineError as error:
+        raise TranscriptionError(str(error)) from error
     if not text:
         raise TranscriptionError(strings.ERROR_NO_SPEECH)
     return text

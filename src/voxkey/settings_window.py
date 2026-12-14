@@ -180,6 +180,7 @@ class SettingsWindow:
         info = providers.get(self._provider_key())
         self._notes.configure(text=info.notes)
         self._key_button.configure(state='normal' if info.signup_url else 'disabled')
+        self._key_entry.configure(state='disabled' if info.local else 'normal')
         self._model_combo.configure(values=list(info.models))
         if self._model.get() not in info.models and not info.editable_base_url:
             self._model.set(info.default_model)

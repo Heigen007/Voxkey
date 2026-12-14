@@ -33,16 +33,15 @@ Most open-source dictation apps run the model on your machine. That is great
 for privacy and terrible for a cheap laptop: a multi-gigabyte download, a slow
 first run, and mediocre accuracy on anything that is not English.
 
-Voxkey goes the other way. It is a **30 MB executable with no model to
-download**, it starts instantly on any machine, and because it talks to hosted
-models it is genuinely good in languages that small local models mangle —
-Russian, Kazakh, Ukrainian, Polish, Turkish.
-
+Voxkey gives you both. It starts as a **60 MB executable with no model to
+download** and talks to hosted models, which are genuinely good in languages
+that small local models mangle: Russian, Kazakh, Ukrainian, Polish, Turkish.
 You bring your own API key, so there is no subscription and no middleman.
 **With Groq's free tier it costs nothing at all.**
 
-If you want fully offline dictation, use one of the excellent local-first
-projects instead — that is a real trade-off, not a missing feature.
+Or pick **GigaAM** and it runs **fully offline** on your computer: no key, no
+account, no internet after a one-time model download. GigaAM is Sber's
+open speech model, and on Russian it is excellent, with punctuation.
 
 ## Quick start
 
@@ -95,7 +94,14 @@ Any service that implements the OpenAI audio API works.
 |---|---|---|
 | **Groq** | `whisper-large-v3-turbo` | Has a free tier. Fast, cheap, and the reason this tool can cost you nothing. |
 | **OpenAI** | `whisper-1` | Also `gpt-4o-transcribe` — more accurate, but see the warning below. |
+| **GigaAM** (offline) | picked by language | Runs on your computer, free, no key. Russian (`ru` or empty): GigaAM v3 with punctuation. Kazakh, Kyrgyz, Uzbek (`kk`, `ky`, `uz`): GigaAM Multilingual, lower case without punctuation. Each model is about 225 MB, downloaded once on first use into `%APPDATA%\Voxkey\models`. |
 | **Custom** | yours | Any OpenAI-compatible endpoint: a self-hosted Whisper server, a proxy, another vendor. Works with no API key at all. |
+
+> **GigaAM and English:** the multilingual model writes English with mixed
+> Cyrillic and Latin letters ("хелло toдay"), so Voxkey refuses English on
+> GigaAM and tells you to use Groq or OpenAI for it. Languages outside
+> ru/kk/ky/uz are refused the same way instead of being forced through the
+> Russian model.
 
 > **On `gpt-4o-transcribe`:** it is a language model, not a classic
 > transcriber, and it can decide a recording has ended at a long pause —
@@ -187,7 +193,9 @@ your PC" on first run: **More info** → **Run anyway**.
 
 ## Privacy
 
-- Audio goes to the provider you configured, and to nobody else.
+- Audio goes to the provider you configured, and to nobody else. With GigaAM
+  it never leaves your computer; the only network use is the one-time model
+  download from Hugging Face.
 - Recordings are never written to disk. They exist in memory until the
   response arrives.
 - **No telemetry, no analytics, no update check, no phoning home.**
