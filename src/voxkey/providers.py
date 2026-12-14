@@ -25,6 +25,7 @@ class ProviderInfo:
     signup_url: str
     notes: str
     editable_base_url: bool = False
+    local: bool = False
 
 
 PROVIDERS: dict[str, ProviderInfo] = {
@@ -51,6 +52,22 @@ PROVIDERS: dict[str, ProviderInfo] = {
         default_cleanup_model='llama-3.3-70b-versatile',
         signup_url='https://console.groq.com/keys',
         notes='Whisper large, much cheaper than OpenAI and usually faster. Has a free tier.',
+    ),
+    'gigaam': ProviderInfo(
+        key='gigaam',
+        label='GigaAM - on this computer, free',
+        base_url='',
+        default_model='auto',
+        models=('auto', 'gigaam-v3-e2e-ctc', 'gigaam-multilingual-ctc'),
+        default_cleanup_model='',
+        signup_url='',
+        notes=(
+            'Runs offline on your computer: no key, no account, nothing leaves the machine. '
+            'Russian (language ru or empty) uses GigaAM v3 with punctuation; Kazakh, Kyrgyz '
+            'and Uzbek (kk, ky, uz) use GigaAM Multilingual, without punctuation. Each model is '
+            'about 225 MB and downloads once on first use. For English use Groq (free) or OpenAI.'
+        ),
+        local=True,
     ),
     'custom': ProviderInfo(
         key='custom',

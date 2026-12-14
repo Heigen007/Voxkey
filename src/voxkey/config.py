@@ -66,9 +66,10 @@ class Settings:
         """Enough to attempt a transcription.
 
         A self-hosted endpoint may legitimately need no key at all, so a
-        custom provider counts as configured once it has a URL.
+        custom provider counts as configured once it has a URL; the offline
+        GigaAM engine needs nothing.
         """
-        if self.api_key.strip():
+        if providers.get(self.provider).local or self.api_key.strip():
             return True
         return providers.get(self.provider).editable_base_url and bool(self.base_url.strip())
 

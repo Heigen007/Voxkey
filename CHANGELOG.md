@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+### Added
+
+- **Offline dictation with GigaAM.** A new provider, "GigaAM - on this
+  computer, free", runs Sber's open speech models locally: no key, no account,
+  nothing leaves the machine. Russian (language `ru` or empty) uses GigaAM v3
+  e2e CTC with punctuation; Kazakh, Kyrgyz and Uzbek (`kk`, `ky`, `uz`) use
+  GigaAM Multilingual. Each model (about 225 MB, int8) downloads once into
+  `%APPDATA%\Voxkey\models`. Long takes are cut at pauses every 30 s.
+- English and other languages are refused on GigaAM with a message that
+  points to Groq or OpenAI: the multilingual model mixes Cyrillic and Latin
+  letters in English.
+
+### Changed
+
+- The executable bundles onnxruntime and grows from about 30 MB to 60 MB.
+
 ## [0.1.3] - 2026-08-01
 
 ### Fixed
