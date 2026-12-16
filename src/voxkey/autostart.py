@@ -3,7 +3,7 @@
 Uses a plain shortcut in the user's Startup folder rather than a registry Run
 entry: it needs no admin rights, the user can see and delete it by hand, and
 it does not look like malware persistence to antivirus heuristics - which
-matters for a tool that already hooks the keyboard for a living.
+matters for a tool that already listens for global hotkeys for a living.
 
 The shortcut is created through PowerShell's WScript.Shell, because building a
 .lnk from Python otherwise means hand-rolling IShellLink over COM.

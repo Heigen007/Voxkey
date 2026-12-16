@@ -45,6 +45,10 @@ ERROR_LOCAL_NOT_INSTALLED = 'Offline engine missing: pip install "voxkey[local]"
 ERROR_LOCAL_LANGUAGE = 'GigaAM speaks ru, kk, ky, uz. For "{language}" pick Groq or OpenAI'
 ERROR_LOCAL_LOAD = 'Model {model} did not load ({reason}). Check the internet for the first download.'
 ERROR_HOTKEY = 'Could not register the hotkey "{hotkey}": {reason}'
+HOTKEY_REASON_FORMAT = 'use modifiers plus exactly one key, for example ctrl+alt+space'
+HOTKEY_REASON_UNKNOWN_KEY = 'unknown key "{key}"'
+HOTKEY_REASON_BUSY = 'another program already uses it (error {code}). Pick a different one in Settings'
+HOTKEY_REASON_NO_THREAD = 'the hotkey thread did not start'
 
 # --- settings window ------------------------------------------------------
 SETTINGS_TITLE = '{app} settings'

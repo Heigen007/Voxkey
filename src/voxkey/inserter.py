@@ -18,7 +18,6 @@ import threading
 import time
 from ctypes import wintypes
 
-import keyboard
 import pyperclip
 
 logger = logging.getLogger(__name__)
@@ -43,8 +42,17 @@ user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
 user32.ShowWindow.restype = wintypes.BOOL
 user32.BringWindowToTop.argtypes = [wintypes.HWND]
 user32.BringWindowToTop.restype = wintypes.BOOL
+user32.GetAsyncKeyState.argtypes = [ctypes.c_int]
+user32.GetAsyncKeyState.restype = ctypes.c_short
+user32.keybd_event.argtypes = [ctypes.c_ubyte, ctypes.c_ubyte, wintypes.DWORD, ctypes.c_size_t]
+user32.keybd_event.restype = None
 
-MODIFIERS = ('ctrl', 'shift', 'alt', 'windows')
+# Ctrl, Shift, Alt, left and right Win. Read straight from Windows: the
+# `keyboard` package would install a keyboard hook just to answer this.
+MODIFIER_VKS = (0x11, 0x10, 0x12, 0x5B, 0x5C)
+VK_CONTROL = 0x11
+VK_V = 0x56
+KEYEVENTF_KEYUP = 0x0002
 CLIPBOARD_RESTORE_DELAY = 0.6
 CLIPBOARD_ATTEMPTS = 6
 SW_RESTORE = 9
@@ -104,7 +112,7 @@ def insert_text(text: str, hwnd: int | None) -> str:
     previous = _read_clipboard()
     copy_with_retry(text)
     time.sleep(0.06)  # give the target a beat to settle after the focus change
-    keyboard.send('ctrl+v')
+    _send_ctrl_v()
 
     if previous is not None:
         _restore_clipboard_later(previous, text)
@@ -158,9 +166,17 @@ def _wait_for_modifiers_released(timeout: float = 1.0) -> None:
     """
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        if not any(keyboard.is_pressed(key) for key in MODIFIERS):
+        if not any(user32.GetAsyncKeyState(vk) & 0x8000 for vk in MODIFIER_VKS):
             return
         time.sleep(0.02)
+
+
+def _send_ctrl_v() -> None:
+    """Press and release Ctrl+V as synthetic input."""
+    user32.keybd_event(VK_CONTROL, 0, 0, 0)
+    user32.keybd_event(VK_V, 0, 0, 0)
+    user32.keybd_event(VK_V, 0, KEYEVENTF_KEYUP, 0)
+    user32.keybd_event(VK_CONTROL, 0, KEYEVENTF_KEYUP, 0)
 
 
 def _read_clipboard() -> str | None:

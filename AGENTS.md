@@ -29,9 +29,17 @@ Build: `powershell -ExecutionPolicy Bypass -File build.ps1`
 - **Never commit a built binary.** Releases are produced by CI from a tag so
   the artifact can be traced to a commit. A hand-uploaded executable destroys
   the only guarantee this project offers.
-- **Never suppress Enter or Esc outside a recording.** `hotkey.py` swallows
-  them only while `is_recording()` is true. Break that and you have a program
-  that eats Enter system-wide.
+- **Never take Enter or Esc outside a recording.** `app.py` calls
+  `set_recording(True)` when a recording starts and `set_recording(False)` on
+  every way out of it (stop, too short, error, cancel). Miss one and you have
+  a program that eats Enter system-wide.
+- **Never bring back a low-level keyboard hook** (the `keyboard` package,
+  `SetWindowsHookEx(WH_KEYBOARD_LL)`), not even to read a key state. With one,
+  Windows waits for our Python code before every keystroke in the system;
+  after a wake from sleep the callback overruns `LowLevelHooksTimeout`,
+  Windows silently drops the hook, and the user's keyboard lags meanwhile.
+  `hotkey.py` uses `RegisterHotKey`; `inserter.py` uses `GetAsyncKeyState` and
+  `keybd_event`.
 - **Never paste without confirming focus.** `inserter.insert_text` returns
   `CLIPBOARD_ONLY` when the original window cannot be brought back. Do not
   "improve" it into pasting anyway.
@@ -56,24 +64,22 @@ Build: `powershell -ExecutionPolicy Bypass -File build.ps1`
 - **`_tick` reschedules itself from a `finally`, and `report_callback_exception`
   is wired to the logger.** This is the most important reliability line in
   `app.py`. Tk stops calling `after()` the moment a callback raises, which
-  kills the event loop permanently — hooks keep firing, the tray icon stays,
+  kills the event loop permanently — hotkeys keep firing, the tray icon stays,
   key presses pile up in a queue nobody reads. It looks exactly like "the
   hotkey stopped working" and leaves no trace, because Tk reports callback
   errors to a stderr a windowed build does not have. Never move the
   reschedule out of `finally`.
-- **The hotkey watchdog re-registers the hooks after 60 s of silence.** Not
-  paranoia: Windows silently removes a low-level keyboard hook whose callback
-  overruns `LowLevelHooksTimeout` (300 ms), and the app cannot detect that.
-  Observed in practice under heavy CPU load — the process kept running and
-  the hotkey simply stopped. Silence is the only signal available, and
-  re-arming while nobody types is free. Do not "optimise" this away.
+- **All `RegisterHotKey` calls happen on one thread, and Enter/Esc are
+  switched by posting it a message.** Windows ties a hotkey to the thread that
+  registered it: a hotkey registered from the Tk thread would never reach the
+  hotkey thread's message loop, and unregistering from another thread fails.
 
 ## Layout
 
 | File | Responsibility |
 |---|---|
 | `app.py` | State machine (idle → recording → transcribing), event queue, threads |
-| `hotkey.py` | Global keyboard hooks and conditional suppression |
+| `hotkey.py` | Global hotkeys via `RegisterHotKey`; Enter/Esc only while recording |
 | `recorder.py` | Microphone → 16 kHz mono WAV in memory, plus capture diagnostics |
 | `transcriber.py` | The only network calls in the project |
 | `providers.py` | Provider registry; add a service by adding a row |
@@ -85,7 +91,7 @@ Build: `powershell -ExecutionPolicy Bypass -File build.ps1`
 | `tray.py` | Tray icon and menu |
 | `strings.py` | Every user-visible string |
 
-Threads: the main thread owns all UI (Tk); keyboard hooks and the tray run on
+Threads: the main thread owns all UI (Tk); the hotkey loop and the tray run on
 their own; each dictation gets a worker for the network call and the paste.
 They communicate through one queue, and only the main thread touches the UI.
 

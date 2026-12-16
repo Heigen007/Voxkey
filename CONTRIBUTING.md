@@ -12,7 +12,7 @@ py -3 -m venv .venv
 
 Run the app without packaging: `.venv\Scripts\pythonw.exe -m voxkey`
 
-You will need Windows. The keyboard hook, focus handling and key storage are
+You will need Windows. The global hotkeys, focus handling and key storage are
 all Win32 — there is no meaningful way to develop this on another OS.
 
 ## Before opening a pull request

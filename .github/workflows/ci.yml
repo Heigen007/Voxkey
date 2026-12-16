@@ -7,7 +7,7 @@ on:
 
 jobs:
   test:
-    # Voxkey is a Windows app: the keyboard hook, DPAPI and the clipboard
+    # Voxkey is a Windows app: RegisterHotKey, DPAPI and the clipboard
     # paths all need a real Windows runner.
     runs-on: windows-latest
     strategy:
