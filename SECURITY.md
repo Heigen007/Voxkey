@@ -7,16 +7,17 @@ Please do not open a public issue for anything exploitable.
 
 ## What this app can do, stated plainly
 
-Voxkey installs a **global keyboard hook**, records your **microphone**, and
+Voxkey registers **global hotkeys**, records your **microphone**, and
 sends audio over the **network**. Any honest security review starts there,
 because that is also the capability set of spyware.
 
 What it does with those capabilities:
 
-- The keyboard hook watches for exactly three keys: your hotkey, Enter and
-  Escape. Enter and Escape are only intercepted while a recording is running.
-  Keystrokes are never stored, buffered or transmitted. See
-  [`hotkey.py`](src/voxkey/hotkey.py) — it is under 100 lines.
+- There is no keyboard hook: Voxkey asks Windows, through
+  `RegisterHotKey`, to tell it about exactly three keys: your hotkey, Enter and
+  Escape. Enter and Escape are only registered while a recording is running.
+  Voxkey never sees any other keystroke, so it cannot store, buffer or
+  transmit one. See [`hotkey.py`](src/voxkey/hotkey.py).
 - The microphone is opened when you press the hotkey and closed when you stop.
   Audio lives in memory and is never written to disk.
 - Exactly one module makes network requests:

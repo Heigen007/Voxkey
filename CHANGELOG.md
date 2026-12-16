@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **The hotkey died after the laptop woke from sleep, and the keyboard lagged
+  meanwhile.** Voxkey used a blocking low-level keyboard hook, so Windows
+  waited for its Python code before every keystroke in the system. After a
+  wake from Modern Standby the process memory is paged out, the callback
+  overran `LowLevelHooksTimeout`, and Windows silently removed the hook. On a
+  real machine nearly every "hotkey stopped working" came 1-5 minutes after a
+  wake. The hotkey is now registered with `RegisterHotKey`: Windows recognises
+  the combination itself, no keystroke waits for Voxkey, and there is nothing
+  to time out. Enter and Esc are registered only for the length of a recording.
+
+### Changed
+
+- Ctrl+Enter and Shift+Enter also stop a recording, so a chat cannot send an
+  empty message while you speak.
+- A hotkey already taken by another program is now reported when Voxkey
+  starts or the setting is saved, instead of silently never firing.
+- The `keyboard` package is no longer a dependency, and the 60-second hook
+  watchdog is gone with it.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

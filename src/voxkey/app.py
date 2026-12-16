@@ -7,7 +7,7 @@ focus. Esc cancels.
 
 Threads:
   main    - Tk mainloop, owns all UI, drains the event queue every tick
-  hook    - keyboard hooks, only push events onto the queue
+  hotkey  - RegisterHotKey message loop, only pushes events onto the queue
   tray    - pystray message loop
   worker  - one per dictation: network call + paste
 """
@@ -87,13 +87,12 @@ class VoxkeyApp:
         self._root.mainloop()
 
     def _start_hotkeys(self) -> None:
-        listener = HotkeyListener(
-            self._settings.hotkey,
-            on_toggle=lambda: self._post('toggle'),
-            on_cancel=lambda: self._post('cancel'),
-            is_recording=lambda: self._state == RECORDING,
-        )
         try:
+            listener = HotkeyListener(
+                self._settings.hotkey,
+                on_toggle=lambda: self._post('toggle'),
+                on_cancel=lambda: self._post('cancel'),
+            )
             listener.start()
         except HotkeyError as error:
             logger.error('app: %s', error)
@@ -101,6 +100,11 @@ class VoxkeyApp:
             self._post('settings')
             return
         self._hotkeys = listener
+
+    def _set_recording_keys(self, recording: bool) -> None:
+        """Take Enter/Esc for the length of a recording only."""
+        if self._hotkeys is not None:
+            self._hotkeys.set_recording(recording)
 
     def _stop_hotkeys(self) -> None:
         if self._hotkeys is not None:
@@ -125,7 +129,7 @@ class VoxkeyApp:
 
         The reschedule lives in `finally` on purpose. Anything that raises in
         here - a Tk draw, an event handler - would otherwise skip the
-        `after()` call and kill the event loop permanently: the hooks keep
+        `after()` call and kill the event loop permanently: the hotkeys keep
         running, the tray icon stays, key presses keep landing in the queue,
         and nobody ever reads it again. From the outside that is
         indistinguishable from "the hotkey stopped working", and it leaves no
@@ -202,12 +206,14 @@ class VoxkeyApp:
             self._schedule_hide(ERROR_MS)
             return
         self._state = RECORDING
+        self._set_recording_keys(True)
         self._cancel_hide()
         self._overlay.show_recording()
         self._tray.set_recording(True)
 
     def _stop_recording(self) -> None:
         duration = self._recorder.seconds
+        self._set_recording_keys(False)
         self._tray.set_recording(False)
 
         if duration < config.MIN_SECONDS:
@@ -248,6 +254,7 @@ class VoxkeyApp:
     def _cancel_recording(self) -> None:
         self._recorder.cancel()
         self._state = IDLE
+        self._set_recording_keys(False)
         self._tray.set_recording(False)
         self._overlay.show_ok(strings.STATUS_CANCELLED)
         self._schedule_hide(CANCEL_MS)
@@ -337,7 +344,7 @@ def _setup_logging(enabled: bool) -> None:
 
 
 def _acquire_single_instance() -> bool:
-    """Refuse to start twice - two keyboard hooks would paste everything twice."""
+    """Refuse to start twice - the second copy could not take the hotkey anyway."""
     error_already_exists = 183
     kernel32 = ctypes.windll.kernel32
     # Handle is intentionally leaked: Windows frees the mutex when we exit.

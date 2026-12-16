@@ -169,7 +169,7 @@ To run without packaging: `.venv\Scripts\pythonw.exe -m voxkey`
 Let us be direct about this, because the behaviour looks alarming and you
 should understand it before running anything.
 
-**Voxkey installs a global keyboard hook, records your microphone, and sends
+**Voxkey registers global hotkeys, records your microphone, and sends
 audio over the network.** That is also, precisely, the profile of spyware. An
 antivirus cannot tell the difference from behaviour alone, and PyInstaller
 executables are a common false-positive source.
@@ -205,7 +205,7 @@ your PC" on first run: **More info** → **Run anyway**.
 
 ## Known limitations
 
-- **Windows only.** The focus handling, the keyboard hook and DPAPI are all
+- **Windows only.** The focus handling, the hotkeys and DPAPI are all
   Win32. A cross-platform port would be a rewrite of three modules.
 - **Elevated windows.** The hotkey will not fire inside apps running as
   administrator unless Voxkey is elevated too. That is Windows isolation
